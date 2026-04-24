@@ -1,0 +1,40 @@
+provider:
+  default: openrouter
+  
+  # Model tier to use: "general", "strong", or "reason"
+  tier: general
+  
+  # OpenRouter base URL
+  openrouter_base_url: https://openrouter.ai/api/v1
+
+llm:
+  temperature: 0.0
+  max_tokens: 2000
+  streaming: false
+
+embedding:
+  # Model tier: "default" (3072d) or "small" (1536d)
+  # Supabase pgvector IVFFlat indexes max 2000 dims use "small"
+  tier: small
+  batch_size: 100
+  show_progress: false
+
+retrieval:
+  top_k: 4
+  similarity_threshold: 0.7
+
+
+paths:
+  data_dir: data
+  kb_dir: data/knowledge_base
+  logs_dir: logs
+
+logging:
+  enabled: true
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  log_tokens: true
+  log_latency: true
+
+observability:
+  enabled: true   # Set false to disable all tracing (zero overhead)
+
