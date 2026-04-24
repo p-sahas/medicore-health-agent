@@ -1,0 +1,29 @@
+# Python 3.10+
+# Install: pip install -r requirements.txt
+
+# Core LLM and Embedding Services
+openai>=1.12.0                    # OpenAI API for GPT models and embeddings
+
+# LangChain Ecosystem 
+langchain>=0.1.0                  # Core LangChain framework
+langchain-core>=0.1.0             # Core abstractions (prompts, runnables)
+langchain-community>=0.0.20       # Community integrations (includes Chroma)
+langchain-openai>=0.0.5           # OpenAI LangChain integration (Chat + Embeddings)
+langchain-text-splitters>=0.2.0   # Text chunking utilities (semantic & fixed)
+langgraph>=0.0.30                 # State-based agent orchestration
+
+# Configuration and Environment
+python-dotenv>=1.0.0              # Load secrets from .env files
+pydantic>=2.5.0                   # Data validation and settings management
+pydantic-settings>=2.1.0          # Settings management with env support
+
+# Jupyter and Interactive Development
+jupyter>=1.0.0                    # Jupyter notebook server
+ipykernel>=6.29.0                 # IPython kernel for notebooks
+ipywidgets>=8.1.1                 # Interactive widgets for notebooks
+notebook>=7.0.0                   # Modern Jupyter notebook interface
+
+# Observability & Tracing (LangFuse)
+langfuse>=2.0.0                   # LangFuse tracing, cost tracking, prompt versioning
+loguru>=0.7.0                     # Structured logging (replaces stdlib logging)
+
