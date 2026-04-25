@@ -27,6 +27,7 @@ retrieval:
 paths:
   data_dir: data
   kb_dir: data/knowledge_base
+  sql_dir: sql
   logs_dir: logs
 
 logging:
