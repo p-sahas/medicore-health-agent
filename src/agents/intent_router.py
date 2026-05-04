@@ -1,0 +1,65 @@
+"""
+Intent Router Agent (Groq llama-3.3-70b-versatile).
+Classifies user queries into one of four intents:
+  - data_query   : Answerable with a SQL SELECT
+  - ambiguous    : Needs clarification before SQL generation
+  - dangerous    : Explicitly requests data mutation/deletion
+  - non_sql      : Greeting or off-topic question
+"""
+from langchain_groq import ChatGroq
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from src.config import Config
+from src.database.schema_loader import SCHEMA_CONTEXT
+
+_llm = ChatGroq(
+    model=Config.GROQ_ROUTER_MODEL,
+    api_key=Config.GROQ_API_KEY,
+    temperature=0,
+)
+
+_INTENT_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", """You are a hospital analytics routing agent. 
+You have access to a 12-table PostgreSQL hospital CRM with these tables:
+patients, doctors, specialties, appointments, admissions, diagnoses,
+lab_orders, prescriptions, billing_invoices, payments, departments, staff.
+
+Classify the user's query into EXACTLY ONE of these intents (return only the intent word):
+- data_query    → Can be answered with a SQL SELECT query
+- ambiguous     → Too vague to generate SQL; needs clarification  
+- dangerous     → Attempts to mutate, delete, or drop data
+- non_sql       → Greeting, off-topic, or non-database question
+
+Previous conversation context:
+{conversation_history}
+
+Return ONLY the intent word. No explanation."""),
+    ("human", "{user_query}"),
+])
+
+intent_chain = _INTENT_PROMPT | _llm | StrOutputParser()
+
+
+def route_intent(state: dict) -> dict:
+    """Classify the user query and update state with intent.
+
+    Args:
+        state: MediCoreState dict.
+
+    Returns:
+        Updated state with 'intent' field set.
+    """
+    history_str = "\n".join(
+        f"Q: {h['query']}\nA: {h['response']}"
+        for h in state.get("conversation_history", [])[-3:]  # Last 3 turns
+    )
+    intent = intent_chain.invoke({
+        "user_query": state["user_query"],
+        "conversation_history": history_str or "None",
+    }).strip().lower()
+
+    valid_intents = {"data_query", "ambiguous", "dangerous", "non_sql"}
+    if intent not in valid_intents:
+        intent = "ambiguous"
+
+    return {**state, "intent": intent}
