@@ -1,4 +1,4 @@
-.PHONY: help setup up down restart logs clean run-app run-dashboard
+.PHONY: help setup up down restart logs clean install run-app run-dashboard
 
 help:
 	@echo "MediCore Makefile - Available commands:"
@@ -8,6 +8,7 @@ help:
 	@echo "  make restart       - Restart the Docker containers"
 	@echo "  make logs          - View the Docker logs"
 	@echo "  make clean         - Remove Python cache files"
+	@echo "  make install       - Install local Python dependencies"
 	@echo "  make run-app       - Run the Streamlit chat app locally (without Docker)"
 	@echo "  make run-dashboard - Run the pre-built dashboard locally (without Docker)"
 
@@ -31,6 +32,9 @@ logs:
 clean:
 	python -c "import pathlib, shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]"
 	@echo "Cleaned up __pycache__ directories."
+
+install:
+	pip install -r requirements.txt
 
 run-app:
 	streamlit run app.py
