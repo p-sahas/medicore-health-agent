@@ -141,8 +141,9 @@ def run_pipeline(user_query: str, conversation_history: list = None) -> MediCore
         Final MediCoreState after pipeline completion.
     """
     from src.observability.langfuse_setup import get_langfuse_handler
+    from langfuse import propagate_attributes
 
-    lf_handler = get_langfuse_handler(trace_name=f"medicore:{user_query[:40]}")
+    lf_handler = get_langfuse_handler()
 
     initial_state: MediCoreState = {
         "user_query": user_query,
@@ -158,8 +159,9 @@ def run_pipeline(user_query: str, conversation_history: list = None) -> MediCore
         "conversation_history": conversation_history or [],
     }
 
-    result = pipeline.invoke(
-        initial_state,
-        config={"callbacks": [lf_handler]},
-    )
+    with propagate_attributes(name=f"medicore:{user_query[:40]}", user_id="medicore-user"):
+        result = pipeline.invoke(
+            initial_state,
+            config={"callbacks": [lf_handler]},
+        )
     return result
