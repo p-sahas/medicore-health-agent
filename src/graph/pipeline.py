@@ -159,7 +159,7 @@ def run_pipeline(user_query: str, conversation_history: list = None) -> MediCore
         "conversation_history": conversation_history or [],
     }
 
-    with propagate_attributes(name=f"medicore:{user_query[:40]}", user_id="medicore-user"):
+    with propagate_attributes(trace_name=f"medicore:{user_query[:40]}", user_id="medicore-user"):
         result = pipeline.invoke(
             initial_state,
             config={"callbacks": [lf_handler]},

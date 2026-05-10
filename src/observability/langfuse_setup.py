@@ -14,10 +14,12 @@ langfuse_client = Langfuse(
 def get_langfuse_handler() -> CallbackHandler:
     """Create a per-request LangFuse callback handler.
 
-    In Langfuse v4 the CallbackHandler no longer accepts raw credentials —
-    it must be wired to a pre-initialised Langfuse client instead.
+    In Langfuse v4, CallbackHandler only accepts `public_key` and
+    `trace_context`. It internally calls get_client() which picks up
+    LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY / LANGFUSE_HOST from the
+    environment automatically.
 
     Returns:
         Configured CallbackHandler to pass to LangChain invoke calls.
     """
-    return CallbackHandler(client=langfuse_client)
+    return CallbackHandler()
