@@ -16,6 +16,14 @@ _llm = ChatGoogleGenerativeAI(
     temperature=0,
 )
 
+
+def _get_llm(state: dict) -> ChatGoogleGenerativeAI:
+    """Return a Gemini LLM — uses model_overrides['gemini'] from state if set."""
+    model = state.get("model_overrides", {}).get("gemini", Config.GEMINI_GENERATOR_MODEL)
+    if model == Config.GEMINI_GENERATOR_MODEL:
+        return _llm
+    return ChatGoogleGenerativeAI(model=model, google_api_key=Config.GOOGLE_API_KEY, temperature=0)
+
 _SQL_PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You are an expert PostgreSQL query generator for a hospital CRM.
 
@@ -38,7 +46,8 @@ If the query failed previously, here is the error to fix:
     ("human", "Natural language query: {user_query}"),
 ])
 
-_sql_chain = _SQL_PROMPT | _llm | StrOutputParser()
+def _make_chain(state: dict):
+    return _SQL_PROMPT | _get_llm(state) | StrOutputParser()
 
 
 def _strip_markdown(sql: str) -> str:
@@ -59,7 +68,7 @@ def generate_sql(state: dict) -> dict:
         f"Q: {h['query']}\nA: {h['response']}"
         for h in state.get("conversation_history", [])[-3:]
     )
-    raw_sql = _sql_chain.invoke({
+    raw_sql = _make_chain(state).invoke({
         "schema": SCHEMA_CONTEXT,
         "user_query": state["user_query"],
         "conversation_history": history_str or "None",

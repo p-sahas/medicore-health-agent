@@ -130,12 +130,18 @@ def build_pipeline() -> StateGraph:
 pipeline = build_pipeline()
 
 
-def run_pipeline(user_query: str, conversation_history: list = None) -> MediCoreState:
+def run_pipeline(
+    user_query: str,
+    conversation_history: list = None,
+    model_overrides: dict = None,
+) -> MediCoreState:
     """Run the full MediCore pipeline for a user query.
 
     Args:
         user_query: Natural language question.
         conversation_history: List of past {query, response} dicts.
+        model_overrides: Optional dict with keys 'groq' and/or 'gemini' to
+            override the default models at runtime (e.g. from the UI sidebar).
 
     Returns:
         Final MediCoreState after pipeline completion.
@@ -157,6 +163,7 @@ def run_pipeline(user_query: str, conversation_history: list = None) -> MediCore
         "error": None,
         "final_response": None,
         "conversation_history": conversation_history or [],
+        "model_overrides": model_overrides or {},
     }
 
     with propagate_attributes(trace_name=f"medicore:{user_query[:40]}", user_id="medicore-user"):
@@ -165,3 +172,4 @@ def run_pipeline(user_query: str, conversation_history: list = None) -> MediCore
             config={"callbacks": [lf_handler]},
         )
     return result
+

@@ -17,6 +17,14 @@ _llm = ChatGroq(
     temperature=0,
 )
 
+
+def _get_llm(state: dict) -> ChatGroq:
+    """Return a Groq LLM — uses model_overrides['groq'] from state if set."""
+    model = state.get("model_overrides", {}).get("groq", Config.GROQ_VALIDATOR_MODEL)
+    if model == Config.GROQ_VALIDATOR_MODEL:
+        return _llm
+    return ChatGroq(model=model, api_key=Config.GROQ_API_KEY, temperature=0)
+
 _SCHEMA_CHECK_PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You are a SQL schema validator for a PostgreSQL hospital database.
 Given the database schema and a SQL query, check:
@@ -33,7 +41,8 @@ REASON: <one sentence explanation>"""),
     ("human", "SQL to validate:\n{sql}"),
 ])
 
-_schema_check_chain = _SCHEMA_CHECK_PROMPT | _llm | StrOutputParser()
+def _make_chain(state: dict):
+    return _SCHEMA_CHECK_PROMPT | _get_llm(state) | StrOutputParser()
 
 
 def validate_sql_node(state: dict) -> dict:
@@ -58,7 +67,7 @@ def validate_sql_node(state: dict) -> dict:
 
     # Stage 2: LLM schema alignment check
     try:
-        response = _schema_check_chain.invoke({"schema": SCHEMA_CONTEXT, "sql": sql})
+        response = _make_chain(state).invoke({"schema": SCHEMA_CONTEXT, "sql": sql})
         valid_line = [l for l in response.splitlines() if l.startswith("VALID:")]
         reason_line = [l for l in response.splitlines() if l.startswith("REASON:")]
         is_valid = "yes" in (valid_line[0] if valid_line else "").lower()

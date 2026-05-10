@@ -17,6 +17,8 @@ class MediCoreState(TypedDict):
         error: Error message if pipeline fails.
         final_response: The last user-facing message to display.
         conversation_history: List of past (query, response) pairs for multi-turn memory.
+        model_overrides: Optional dict with 'groq' and/or 'gemini' keys to override
+            default models at runtime (set from the UI sidebar).
     """
     user_query: str
     intent: Optional[str]
@@ -29,3 +31,5 @@ class MediCoreState(TypedDict):
     error: Optional[str]
     final_response: Optional[str]
     conversation_history: list
+    model_overrides: Optional[dict]
+

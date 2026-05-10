@@ -16,6 +16,14 @@ _llm = ChatGoogleGenerativeAI(
     temperature=0.3,
 )
 
+
+def _get_llm(state: dict) -> ChatGoogleGenerativeAI:
+    """Return a Gemini LLM — uses model_overrides['gemini'] from state if set."""
+    model = state.get("model_overrides", {}).get("gemini", Config.GEMINI_INTERPRETER_MODEL)
+    if model == Config.GEMINI_INTERPRETER_MODEL:
+        return _llm
+    return ChatGoogleGenerativeAI(model=model, google_api_key=Config.GOOGLE_API_KEY, temperature=0.3)
+
 _INTERPRET_PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You are a hospital analytics insight generator.
 Given a SQL query and its results, produce:
@@ -44,7 +52,8 @@ Original query: {user_query}"""),
     ("human", "Query results (first 20 rows):\n{results_preview}"),
 ])
 
-_interpret_chain = _INTERPRET_PROMPT | _llm | StrOutputParser()
+def _make_chain(state: dict):
+    return _INTERPRET_PROMPT | _get_llm(state) | StrOutputParser()
 
 
 def interpret_results(state: dict) -> dict:
@@ -67,7 +76,7 @@ def interpret_results(state: dict) -> dict:
 
     preview = json.dumps(results[:20], indent=2, default=str)
     try:
-        response = _interpret_chain.invoke({
+        response = _make_chain(state).invoke({
             "user_query": state["user_query"],
             "results_preview": preview,
         })

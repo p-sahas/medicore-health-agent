@@ -18,6 +18,14 @@ _llm = ChatGroq(
     temperature=0,
 )
 
+
+def _get_llm(state: dict) -> ChatGroq:
+    """Return a Groq LLM — uses model_overrides['groq'] from state if set."""
+    model = state.get("model_overrides", {}).get("groq", Config.GROQ_ROUTER_MODEL)
+    if model == Config.GROQ_ROUTER_MODEL:
+        return _llm
+    return ChatGroq(model=model, api_key=Config.GROQ_API_KEY, temperature=0)
+
 _INTENT_PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You are a hospital analytics routing agent. 
 You have access to a 12-table PostgreSQL hospital CRM with these tables:
@@ -37,7 +45,8 @@ Return ONLY the intent word. No explanation."""),
     ("human", "{user_query}"),
 ])
 
-intent_chain = _INTENT_PROMPT | _llm | StrOutputParser()
+def _make_chain(state: dict):
+    return _INTENT_PROMPT | _get_llm(state) | StrOutputParser()
 
 
 def route_intent(state: dict) -> dict:
@@ -53,7 +62,7 @@ def route_intent(state: dict) -> dict:
         f"Q: {h['query']}\nA: {h['response']}"
         for h in state.get("conversation_history", [])[-3:]  # Last 3 turns
     )
-    intent = intent_chain.invoke({
+    intent = _make_chain(state).invoke({
         "user_query": state["user_query"],
         "conversation_history": history_str or "None",
     }).strip().lower()

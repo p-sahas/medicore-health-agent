@@ -3,20 +3,67 @@ MediCore Streamlit Chat Application.
 Provides a natural language interface to the MediCore NL2SQL pipeline.
 Run with: streamlit run app.py
 """
+import yaml
+from pathlib import Path
 import streamlit as st
 import pandas as pd
 from src.graph.pipeline import run_pipeline
 from src.dashboard.charts import render_chart
+from src.config import Config
 
 st.set_page_config(page_title="MediCore NL2SQL", layout="wide", page_icon="🤖")
-st.title(" MediCore — Hospital Analytics Assistant")
-st.caption("Ask questions about patients, appointments, revenue, diagnoses, and more.")
+
+# ── Load models.yaml for the sidebar ────────────────────────────────────────
+_MODELS_PATH = Path(__file__).parent / "config" / "models.yaml"
+with open(_MODELS_PATH) as _f:
+    _MODELS = yaml.safe_load(_f)
+
+_GROQ_MODELS = list(_MODELS["groq"]["chat"].values())   # [general, strong, reason]
+_GOOGLE_MODELS = list(_MODELS["google"]["chat"].values()) # [general, strong, reason]
+
+# ── Sidebar — LLM Configuration ──────────────────────────────────────────────
+with st.sidebar:
+    st.header("⚙️ LLM Configuration")
+    st.caption("Override the default models for this session.")
+
+    st.subheader("🟢 Groq (Router · Validator · Fallback)")
+    groq_model = st.selectbox(
+        "Groq model",
+        options=_GROQ_MODELS,
+        index=_GROQ_MODELS.index(Config.GROQ_ROUTER_MODEL)
+              if Config.GROQ_ROUTER_MODEL in _GROQ_MODELS else 0,
+        key="groq_model_select",
+        label_visibility="collapsed",
+    )
+
+    st.subheader("🔵 Google Gemini (SQL Gen · Interpreter)")
+    gemini_model = st.selectbox(
+        "Gemini model",
+        options=_GOOGLE_MODELS,
+        index=_GOOGLE_MODELS.index(Config.GEMINI_GENERATOR_MODEL)
+              if Config.GEMINI_GENERATOR_MODEL in _GOOGLE_MODELS else 0,
+        key="gemini_model_select",
+        label_visibility="collapsed",
+    )
+
+    st.divider()
+    st.caption("**Active models**")
+    st.info(f"Groq: `{groq_model}`\nGemini: `{gemini_model}`")
+
+    if st.button("🗑️ Clear Chat", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.conversation_history = []
+        st.rerun()
 
 # ── Session state init ───────────────────────────────────────────────────────
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "conversation_history" not in st.session_state:
     st.session_state.conversation_history = []
+
+# ── Page header ──────────────────────────────────────────────────────────────
+st.title("🏥 MediCore — Hospital Analytics Assistant")
+st.caption("Ask questions about patients, appointments, revenue, diagnoses, and more.")
 
 # ── Chat history display ─────────────────────────────────────────────────────
 for msg in st.session_state.messages:
@@ -38,6 +85,7 @@ if prompt := st.chat_input("e.g. What are the top 5 revenue-generating departmen
             result = run_pipeline(
                 user_query=prompt,
                 conversation_history=st.session_state.conversation_history,
+                model_overrides={"groq": groq_model, "gemini": gemini_model},
             )
 
         response_text = result.get("final_response", "I could not process that query.")
@@ -53,12 +101,12 @@ if prompt := st.chat_input("e.g. What are the top 5 revenue-generating departmen
         # Show raw data table
         query_results = result.get("query_results")
         if query_results:
-            with st.expander(" Raw Data"):
+            with st.expander("📋 Raw Data"):
                 st.dataframe(pd.DataFrame(query_results), use_container_width=True)
 
         # Show generated SQL
         if result.get("generated_sql"):
-            with st.expander(" Generated SQL"):
+            with st.expander("🧠 Generated SQL"):
                 st.code(result["generated_sql"], language="sql")
 
     # Update conversation history (keep last 10 turns)
@@ -74,3 +122,4 @@ if prompt := st.chat_input("e.g. What are the top 5 revenue-generating departmen
         "chart": chart_fig,
         "table": query_results,
     })
+

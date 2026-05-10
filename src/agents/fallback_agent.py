@@ -14,6 +14,14 @@ _llm = ChatGroq(
     temperature=0.5,
 )
 
+
+def _get_llm(state: dict) -> ChatGroq:
+    """Return a Groq LLM — uses model_overrides['groq'] from state if set."""
+    model = state.get("model_overrides", {}).get("groq", Config.GROQ_FALLBACK_MODEL)
+    if model == Config.GROQ_FALLBACK_MODEL:
+        return _llm
+    return ChatGroq(model=model, api_key=Config.GROQ_API_KEY, temperature=0.5)
+
 _FALLBACK_PROMPT = ChatPromptTemplate.from_messages([
     ("system", """You are a helpful hospital analytics assistant.
 A user asked a question that the system could not process after 3 attempts.
@@ -25,7 +33,8 @@ Do NOT mention SQL, databases, or technical terms."""),
     ("human", "Failed query: {user_query}\nError details: {error}"),
 ])
 
-_fallback_chain = _FALLBACK_PROMPT | _llm | StrOutputParser()
+def _make_chain(state: dict):
+    return _FALLBACK_PROMPT | _get_llm(state) | StrOutputParser()
 
 
 def fallback_response(state: dict) -> dict:
@@ -37,7 +46,7 @@ def fallback_response(state: dict) -> dict:
     Returns:
         Updated state with 'final_response' set to a friendly message.
     """
-    message = _fallback_chain.invoke({
+    message = _make_chain(state).invoke({
         "user_query": state.get("user_query", ""),
         "error": state.get("error", "Unknown error"),
     })
