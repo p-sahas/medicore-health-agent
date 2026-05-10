@@ -30,7 +30,7 @@ logs:
 	docker-compose logs -f
 
 clean:
-	python -c "import pathlib, shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]"
+	python -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
 	@echo "Cleaned up __pycache__ directories."
 
 install:
