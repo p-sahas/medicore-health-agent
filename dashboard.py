@@ -31,7 +31,7 @@ with st.container():
                       markers=True)
         st.plotly_chart(fig, width="stretch")
         max_month = df.loc[df["total_revenue"].idxmax()]
-        st.info(f"💡 Peak revenue was LKR {max_month['total_revenue']:,.0f} in {max_month['month'].strftime('%B %Y')}.")
+        st.info(f" Peak revenue was LKR {max_month['total_revenue']:,.0f} in {max_month['month'].strftime('%B %Y')}.")
     except Exception as e:
         st.error(f"Revenue panel error: {e}")
 
@@ -62,7 +62,7 @@ st.divider()
 
 # ── Panel 3: Doctor Appointment Load ────────────────────────────────────────
 with st.container():
-    st.subheader("👨‍⚕️ Doctor Appointment Load (Top 15)")
+    st.subheader(" Doctor Appointment Load (Top 15)")
     try:
         rows = execute_query("""
             SELECT CONCAT(d.first_name, ' ', d.last_name) AS doctor,

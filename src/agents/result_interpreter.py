@@ -35,6 +35,8 @@ CHART SPEC FORMAT (return as valid JSON):
   "type": "bar" | "line" | "pie",
   "x_col": "<column name for x axis or labels>",
   "y_col": "<column name for y axis or values>",
+  "x_axis_label": "<human readable label for x axis>",
+  "y_axis_label": "<human readable label for y axis>",
   "title": "<descriptive chart title>"
 }}
 

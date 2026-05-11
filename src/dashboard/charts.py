@@ -35,16 +35,21 @@ def render_chart(query_results: list, chart_spec: Optional[dict]) -> Optional[go
     if not x_col:
         return None
 
+    x_label = chart_spec.get("x_axis_label", x_col.replace("_", " ").title() if x_col else "")
+    y_label = chart_spec.get("y_axis_label", y_col.replace("_", " ").title() if y_col else "")
+    
+    labels = {x_col: x_label}
+    if y_col:
+        labels[y_col] = y_label
+
     try:
         if chart_type == "bar":
             fig = px.bar(df, x=x_col, y=y_col, title=title,
-                         labels={x_col: x_col.replace("_", " ").title(),
-                                 y_col: y_col.replace("_", " ").title()})
+                         labels=labels)
         elif chart_type == "line":
             fig = px.line(df, x=x_col, y=y_col, title=title,
                           markers=True,
-                          labels={x_col: x_col.replace("_", " ").title(),
-                                  y_col: y_col.replace("_", " ").title()})
+                          labels=labels)
         elif chart_type == "pie":
             fig = px.pie(df, names=x_col, values=y_col, title=title)
         else:
