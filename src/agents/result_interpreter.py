@@ -86,8 +86,15 @@ def interpret_results(state: dict) -> dict:
         insight = "Results retrieved successfully."
 
         if len(parts) >= 1:
+            raw_json = parts[0].strip()
+            # Clean up markdown code blocks if present
+            if raw_json.startswith("```"):
+                raw_json = raw_json.strip("`").strip()
+                if raw_json.lower().startswith("json"):
+                    raw_json = raw_json[4:].strip()
+            
             try:
-                chart_spec = json.loads(parts[0].strip())
+                chart_spec = json.loads(raw_json)
             except json.JSONDecodeError:
                 chart_spec = {"type": "table", "title": "Query Results"}
 
