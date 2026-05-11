@@ -29,7 +29,7 @@ with st.container():
                       title="Monthly Revenue (Paid Invoices)",
                       labels={"month": "Month", "total_revenue": "Revenue (LKR)"},
                       markers=True)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         max_month = df.loc[df["total_revenue"].idxmax()]
         st.info(f"💡 Peak revenue was LKR {max_month['total_revenue']:,.0f} in {max_month['month'].strftime('%B %Y')}.")
     except Exception as e:
@@ -52,7 +52,7 @@ with st.container():
                      title="Top 10 Diagnoses by Frequency",
                      labels={"count": "Cases", "diagnosis_description": "Diagnosis"})
         fig.update_layout(yaxis={"categoryorder": "total ascending"})
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         top = df.iloc[0]
         st.info(f" The most frequent diagnosis is '{top['diagnosis_description']}' with {top['count']} recorded cases.")
     except Exception as e:
@@ -76,7 +76,7 @@ with st.container():
                      title="Top 15 Doctors by Appointment Volume",
                      labels={"doctor": "Doctor", "appointments": "Appointments"})
         fig.update_xaxes(tickangle=45)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.info(f" The busiest doctor is {df.iloc[0]['doctor']} with {df.iloc[0]['appointments']} appointments.")
     except Exception as e:
         st.error(f"Doctor load panel error: {e}")
@@ -97,11 +97,11 @@ with st.container():
         with col1:
             fig = px.pie(df, names="payment_method", values="count",
                          title="Payment Count by Method")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         with col2:
             fig = px.pie(df, names="payment_method", values="total",
                          title="Payment Value by Method")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
         top_method = df.iloc[0]
         st.info(f" '{top_method['payment_method']}' is the most common payment method, "
                 f"accounting for LKR {top_method['total']:,.0f} in total payments.")
@@ -127,7 +127,7 @@ with st.container():
                       title="Monthly Admissions vs. Discharges",
                       labels={"value": "Count", "variable": "Type", "month": "Month"},
                       markers=True)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         latest = df.iloc[-1]
         st.info(f" In the most recent month, there were {latest['admissions']} admissions "
                 f"and {latest['discharges']} discharges.")
