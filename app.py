@@ -70,9 +70,9 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         if "chart" in msg and msg["chart"]:
-            st.plotly_chart(msg["chart"], use_container_width=True)
+            st.plotly_chart(msg["chart"], width="stretch")
         if "table" in msg and msg["table"]:
-            st.dataframe(pd.DataFrame(msg["table"]), use_container_width=True)
+            st.dataframe(pd.DataFrame(msg["table"]), width="stretch")
 
 # ── User input ───────────────────────────────────────────────────────────────
 if prompt := st.chat_input("e.g. What are the top 5 revenue-generating departments?"):
@@ -96,13 +96,13 @@ if prompt := st.chat_input("e.g. What are the top 5 revenue-generating departmen
         if result.get("chart_spec") and result.get("query_results"):
             chart_fig = render_chart(result["query_results"], result["chart_spec"])
             if chart_fig:
-                st.plotly_chart(chart_fig, use_container_width=True)
+                st.plotly_chart(chart_fig, width="stretch")
 
         # Show raw data table
         query_results = result.get("query_results")
         if query_results:
             with st.expander("📋 Raw Data"):
-                st.dataframe(pd.DataFrame(query_results), use_container_width=True)
+                st.dataframe(pd.DataFrame(query_results), width="stretch")
 
         # Show generated SQL
         if result.get("generated_sql"):

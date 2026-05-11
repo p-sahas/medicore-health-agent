@@ -11,7 +11,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./data/medicore_data.sql:/docker-entrypoint-initdb.d/medicore_data.sql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      test: ["CMD", "pg_isready", "-U", "sahas"]
       interval: 10s
       timeout: 5s
       retries: 5

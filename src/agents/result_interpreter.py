@@ -43,6 +43,7 @@ If the data has proportions/percentages, prefer "pie".
 Otherwise default to "bar".
 
 If there are fewer than 2 columns, set type to "table".
+CRITICAL: Do NOT wrap the JSON in markdown code blocks. Output raw JSON only.
 
 After the JSON, write exactly this delimiter on its own line:
 ---INSIGHT---
