@@ -11,6 +11,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from src.config import Config
 from src.database.schema_loader import SCHEMA_CONTEXT
+from src.utils.sql_safety import sanitise_user_input
 
 _llm = ChatGroq(
     model=Config.GROQ_ROUTER_MODEL,
@@ -50,7 +51,7 @@ def _make_chain(state: dict):
 
 
 def route_intent(state: dict) -> dict:
-    """Classify the user query and update state with intent.
+    """Sanitise user input then classify the query intent.
 
     Args:
         state: MediCoreState dict.
@@ -58,12 +59,24 @@ def route_intent(state: dict) -> dict:
     Returns:
         Updated state with 'intent' field set.
     """
+    raw_query = state["user_query"]
+
+    # ── Security gate: prompt injection / input sanitation ───────────────────
+    cleaned_query, is_safe, rejection_reason = sanitise_user_input(raw_query)
+    if not is_safe:
+        return {
+            **state,
+            "user_query": cleaned_query,
+            "intent": "dangerous",
+            "final_response": f"⚠️ Your request was blocked by the security filter. {rejection_reason}",
+        }
+
     history_str = "\n".join(
         f"Q: {h['query']}\nA: {h['response']}"
         for h in state.get("conversation_history", [])[-3:]  # Last 3 turns
     )
     intent = _make_chain(state).invoke({
-        "user_query": state["user_query"],
+        "user_query": cleaned_query,
         "conversation_history": history_str or "None",
     }).strip().lower()
 
@@ -71,4 +84,4 @@ def route_intent(state: dict) -> dict:
     if intent not in valid_intents:
         intent = "ambiguous"
 
-    return {**state, "intent": intent}
+    return {**state, "user_query": cleaned_query, "intent": intent}
