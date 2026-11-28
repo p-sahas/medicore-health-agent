@@ -225,4 +225,4 @@ Open your LangFuse dashboard at the host you set in `LANGFUSE_HOST`.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MIT - [LICENSE](LICENSE).
